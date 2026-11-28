@@ -38,7 +38,6 @@
         <a href="#vibes">Bakchodi &amp; Gossip</a>
         <a href="#letter">Love Letter</a>
         <a href="#memories">Memories</a>
-        <a href="#soundtrack">Our Songs</a>
       </nav>
 
       <button type="button" class="btn btn-soft btn-sm" id="open-customize-btn">
@@ -326,73 +325,6 @@
       </div>
     </section>
 
-    <!-- Our Soundtrack Section -->
-    <section class="section section-tinted" id="soundtrack">
-      <div class="container">
-        <div class="section-heading">
-          <span class="eyebrow">Our Soundtrack</span>
-          <h2>Songs That Feel Like Us</h2>
-          <p>
-            Pick a song below and press play while scrolling through our memories, Chasma &amp; Aloo.
-          </p>
-        </div>
-
-        <div class="soundtrack-layout">
-          <div class="track-list" role="tablist" aria-label="Choose a song">
-            <button
-              type="button"
-              class="track-card is-active"
-              data-track-id="high-on-you"
-              aria-pressed="true"
-            >
-              <span class="track-badge">Track 01</span>
-              <span class="track-title">High On You</span>
-              <span class="track-artist">Jind Universe · Dedicated to us</span>
-            </button>
-
-            <button
-              type="button"
-              class="track-card"
-              data-track-id="duniyaa"
-              aria-pressed="false"
-            >
-              <span class="track-badge">Track 02</span>
-              <span class="track-title">Duniyaa</span>
-              <span class="track-artist">Akhil &amp; Dhvani Bhanushali · Luka Chuppi</span>
-            </button>
-          </div>
-
-          <div class="player-card card-surface">
-            <div class="player-header">
-              <div>
-                <span class="board-badge">Now Playing</span>
-                <h3 id="now-playing-title">High On You — Jind Universe</h3>
-              </div>
-              <a
-                href="https://www.youtube.com/watch?v=XN-CqZ3g0Ks"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="btn btn-soft btn-sm"
-                id="now-playing-link"
-              >
-                Open on YouTube ↗
-              </a>
-            </div>
-            <div class="video-frame">
-              <iframe
-                id="song-iframe"
-                src="https://www.youtube.com/embed/XN-CqZ3g0Ks"
-                title="High On You - Jind Universe"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                referrerpolicy="strict-origin-when-cross-origin"
-                allowfullscreen
-              ></iframe>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
     <!-- Forever Promise CTA -->
     <section class="section forever-section">
       <div class="container">
@@ -449,6 +381,16 @@
     </div>
   </div>
 
+  <!-- Hidden Background Music Player + Floating Control -->
+  <div class="bg-player-hidden" aria-hidden="true">
+    <div id="yt-bg-player"></div>
+  </div>
+  <button type="button" class="bg-music-pill" id="bg-music-toggle" aria-pressed="false">
+    <span class="music-icon" aria-hidden="true">♪</span>
+    <span id="bg-music-label">Play "Duniyaa"</span>
+  </button>
+
+  <script src="https://www.youtube.com/iframe_api"></script>
   <script src="script.js"></script>
 </body>
 

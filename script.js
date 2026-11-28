@@ -514,42 +514,104 @@
     closeModal();
   });
 
-  // Soundtrack Switcher
-  const TRACKS = {
-    "high-on-you": {
-      title: "High On You — Jind Universe",
-      embedUrl: "https://www.youtube.com/embed/XN-CqZ3g0Ks?autoplay=1",
-      watchUrl: "https://www.youtube.com/watch?v=XN-CqZ3g0Ks"
-    },
-    duniyaa: {
-      title: "Duniyaa — Akhil & Dhvani Bhanushali",
-      embedUrl: "https://www.youtube.com/embed/hVCYwwFwGEE?autoplay=1",
-      watchUrl: "https://www.youtube.com/watch?v=hVCYwwFwGEE"
+  // Background Music ("Duniyaa" — hidden YouTube IFrame audio player)
+  const bgMusicToggleBtn = document.getElementById("bg-music-toggle");
+  const bgMusicLabelEl = document.getElementById("bg-music-label");
+  const DUNIYAA_VIDEO_ID = "hVCYwwFwGEE";
+
+  let ytPlayer = null;
+  let playerReady = false;
+  let isPlaying = false;
+  let pendingPlay = false;
+  let userPaused = false;
+
+  function updateMusicUI(playing) {
+    isPlaying = playing;
+    bgMusicToggleBtn.classList.toggle("is-playing", playing);
+    bgMusicToggleBtn.setAttribute("aria-pressed", String(playing));
+    bgMusicLabelEl.textContent = playing ? "Playing \"Duniyaa\" · Pause" : "Play \"Duniyaa\"";
+  }
+
+  function startBackgroundMusic() {
+    if (userPaused) return;
+    if (playerReady && ytPlayer) {
+      ytPlayer.playVideo();
+    } else {
+      pendingPlay = true;
     }
-  };
+  }
 
-  const trackButtons = document.querySelectorAll(".track-card");
-  const nowPlayingTitleEl = document.getElementById("now-playing-title");
-  const nowPlayingLinkEl = document.getElementById("now-playing-link");
-  const songIframeEl = document.getElementById("song-iframe");
-
-  trackButtons.forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const track = TRACKS[btn.dataset.trackId];
-      if (!track || !songIframeEl) return;
-
-      trackButtons.forEach((other) => {
-        const active = other === btn;
-        other.classList.toggle("is-active", active);
-        other.setAttribute("aria-pressed", String(active));
-      });
-
-      nowPlayingTitleEl.textContent = track.title;
-      nowPlayingLinkEl.href = track.watchUrl;
-      songIframeEl.title = track.title;
-      songIframeEl.src = track.embedUrl;
+  function initYouTubePlayer() {
+    if (!window.YT || !window.YT.Player || ytPlayer) return;
+    ytPlayer = new window.YT.Player("yt-bg-player", {
+      width: "200",
+      height: "200",
+      videoId: DUNIYAA_VIDEO_ID,
+      playerVars: {
+        autoplay: 0,
+        controls: 0,
+        disablekb: 1,
+        fs: 0,
+        loop: 1,
+        playlist: DUNIYAA_VIDEO_ID,
+        playsinline: 1,
+        rel: 0
+      },
+      events: {
+        onReady: () => {
+          playerReady = true;
+          ytPlayer.setVolume(75);
+          if (pendingPlay && !userPaused) {
+            ytPlayer.playVideo();
+          }
+        },
+        onStateChange: (event) => {
+          if (event.data === window.YT.PlayerState.PLAYING) {
+            pendingPlay = false;
+            updateMusicUI(true);
+          } else if (event.data === window.YT.PlayerState.PAUSED) {
+            updateMusicUI(false);
+          } else if (event.data === window.YT.PlayerState.ENDED) {
+            ytPlayer.playVideo();
+          }
+        }
+      }
     });
+  }
+
+  if (window.YT && window.YT.Player) {
+    initYouTubePlayer();
+  } else {
+    window.onYouTubeIframeAPIReady = initYouTubePlayer;
+  }
+
+  bgMusicToggleBtn.addEventListener("click", (event) => {
+    event.stopPropagation();
+    if (!playerReady || !ytPlayer) {
+      userPaused = false;
+      pendingPlay = true;
+      bgMusicLabelEl.textContent = "Loading \"Duniyaa\"...";
+      return;
+    }
+
+    if (isPlaying) {
+      userPaused = true;
+      ytPlayer.pauseVideo();
+    } else {
+      userPaused = false;
+      ytPlayer.playVideo();
+    }
   });
+
+  // Start background music smoothly on first user interaction anywhere on the page
+  document.addEventListener(
+    "pointerdown",
+    (event) => {
+      if (bgMusicToggleBtn.contains(event.target)) return;
+      startBackgroundMusic();
+    },
+    { once: true }
+  );
 
   // Initial Render
   renderIdentity();

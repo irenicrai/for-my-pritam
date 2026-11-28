@@ -986,104 +986,57 @@ h1, h2, h3 {
   display: none;
 }
 
-/* Soundtrack Section */
-.soundtrack-layout {
-  display: grid;
-  grid-template-columns: 0.9fr 1.1fr;
-  gap: 1.5rem;
-  align-items: stretch;
+/* Floating Background Music Control */
+.bg-player-hidden {
+  position: fixed;
+  bottom: 0;
+  right: 0;
+  width: 200px;
+  height: 200px;
+  opacity: 0.001;
+  pointer-events: none;
+  z-index: -1;
 }
 
-.track-list {
-  display: grid;
-  gap: 1rem;
-  align-content: start;
-}
-
-.track-card {
-  text-align: left;
-  background: var(--surface);
-  border: 1.5px solid var(--border);
-  border-radius: var(--radius-md);
-  padding: 1.35rem 1.45rem;
-  display: grid;
-  gap: 0.3rem;
-  cursor: pointer;
-  box-shadow: var(--shadow-sm);
-  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
-}
-
-.track-card:hover {
-  transform: translateY(-2px);
-  border-color: var(--rose);
-}
-
-.track-card.is-active {
-  background: linear-gradient(145deg, #fff5f8, #fdf6eb);
-  border-color: var(--rose);
-  box-shadow: var(--shadow-md);
-}
-
-.track-badge {
-  display: inline-block;
-  width: fit-content;
-  font-size: 0.74rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--rose-deep);
-  background: var(--rose-soft);
-  padding: 0.18rem 0.6rem;
-  border-radius: 999px;
-  margin-bottom: 0.25rem;
-}
-
-.track-title {
-  font-family: "Fraunces", serif;
-  font-size: 1.32rem;
-  font-weight: 700;
-  color: var(--ink);
-}
-
-.track-artist {
-  font-size: 0.9rem;
-  color: var(--ink-muted);
-}
-
-.player-card {
-  display: grid;
-  gap: 1rem;
-}
-
-.player-header {
-  display: flex;
-  flex-wrap: wrap;
+.bg-music-pill {
+  position: fixed;
+  right: 1.25rem;
+  bottom: 1.25rem;
+  z-index: 250;
+  display: inline-flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 0.85rem;
+  gap: 0.5rem;
+  padding: 0.65rem 1.1rem;
+  border-radius: 999px;
+  border: 1px solid rgba(158, 42, 85, 0.28);
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(12px);
+  color: var(--rose-deep);
+  font-family: inherit;
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: var(--shadow-md);
+  transition: transform 0.2s ease, background-color 0.2s ease, color 0.2s ease;
 }
 
-.player-header h3 {
-  margin: 0;
-  font-size: 1.25rem;
+.bg-music-pill:hover {
+  transform: translateY(-2px);
 }
 
-.video-frame {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  border-radius: var(--radius-sm);
-  overflow: hidden;
-  background: #1c1218;
-  border: 1px solid var(--border);
+.bg-music-pill.is-playing {
+  background: linear-gradient(135deg, var(--rose), var(--rose-deep));
+  color: #fff;
+  border-color: transparent;
 }
 
-.video-frame iframe {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  border: 0;
+.bg-music-pill.is-playing .music-icon {
+  animation: musicBob 1.2s ease-in-out infinite;
+}
+
+@keyframes musicBob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-2px); }
 }
 
 /* Forever Section */
@@ -1207,8 +1160,7 @@ h1, h2, h3 {
 /* Responsive */
 @media (max-width: 960px) {
   .hero-grid,
-  .vibes-layout,
-  .soundtrack-layout {
+  .vibes-layout {
     grid-template-columns: 1fr;
   }
 
