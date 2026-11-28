@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Best Decision Ever — Chasma &amp; Aloo (Rai &amp; Pritam)</title>
+  <meta name="description"
+    content="A keepsake website for Rai (Chasma) and Pritam (Aloo) celebrating matching on Hinge — unlimited memories, never-ending bakchodi, and daily life gossips forever." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+
+<body>
+  <canvas id="celebration-canvas" aria-hidden="true"></canvas>
+
+  <!-- Floating Ambient Particles -->
+  <div class="ambient-bg" aria-hidden="true">
+    <span class="orb orb-1"></span>
+    <span class="orb orb-2"></span>
+    <span class="orb orb-3"></span>
+  </div>
+
+  <!-- Top Navigation -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#top" class="brand">
+        <span class="brand-mark" aria-hidden="true">♥</span>
+        <span class="brand-text">For My <span class="partner-name-text">Pritam</span></span>
+      </a>
+
+      <nav class="nav-links" aria-label="Page sections">
+        <a href="#match-story">The Match</a>
+        <a href="#vibes">Bakchodi &amp; Gossip</a>
+        <a href="#letter">Love Letter</a>
+        <a href="#memories">Memories</a>
+      </nav>
+
+      <button type="button" class="btn btn-soft btn-sm" id="open-customize-btn">
+        Personalize Names
+      </button>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero Section -->
+    <section class="hero section">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <div class="pill-badge">
+            <span class="pulse-dot" aria-hidden="true"></span>
+            Matched on Hinge · Chasma &amp; Aloo
+          </div>
+
+          <h1 class="hero-title">
+            Thank goodness you sent that <span class="highlight-italic">like</span> on Hinge.
+          </h1>
+
+          <p class="hero-subtitle">
+            I seriously never regret downloading Hinge — because matching with
+            <strong class="partner-name-text">Pritam</strong> (my Aloo) turned out to be the best decision I ever took.
+            Here is to unlimited memories, never-ending bakchodi, and sharing our daily life gossips forever.
+          </p>
+
+          <div class="hero-actions">
+            <button type="button" class="btn btn-primary" id="replay-match-btn">
+              Replay Our Match ✨
+            </button>
+            <a href="#letter" class="btn btn-outline">
+              Read My Note to You
+            </a>
+          </div>
+
+          <div class="match-stats" aria-label="Relationship highlights">
+            <div class="stat-item">
+              <span class="stat-value" id="days-together-value">∞</span>
+              <span class="stat-label" id="days-together-label">Memories in the making</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-value">03:02:26</span>
+              <span class="stat-label">Longest video call &amp; sleeping together</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-value">24/7</span>
+              <span class="stat-label">Daily gossip &amp; bakchodi hotline</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-value">0%</span>
+              <span class="stat-label">Regret downloading Hinge</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Interactive Hinge-Style Match Card -->
+        <div class="hero-visual">
+          <div class="hinge-card" id="hinge-match-card">
+            <div class="hinge-card-top">
+              <span class="hinge-chip">Hinge · Chasma ♥ Aloo</span>
+              <span class="hinge-status" id="match-status-pill">Matched ♥</span>
+            </div>
+
+            <div class="hinge-photo-frame">
+              <div class="hinge-featured-photo-wrap">
+                <img src="assets/first-date.jpg" alt="Rai and Pritam's first date and first meet mirror selfie"
+                  class="hinge-featured-photo" />
+                <span class="first-date-pill">First Meet · First Date ♥</span>
+              </div>
+              <div class="couple-monogram couple-monogram-compact" id="couple-monogram">
+                <span class="avatar avatar-left" id="sender-initial">R</span>
+                <span class="match-heart-bridge" aria-hidden="true">♥</span>
+                <span class="avatar avatar-right" id="partner-initial">P</span>
+              </div>
+              <p class="photo-caption handwriting">
+                <span class="sender-name-text">Rai</span> &amp; <span class="partner-name-text">Pritam</span>
+              </p>
+              <p class="photo-subnote">Your Chasma + my Aloo — our very first meet &amp; best memory.</p>
+            </div>
+
+            <div class="hinge-prompt-preview">
+              <p class="prompt-label">Green flags I look for</p>
+              <p class="prompt-answer">
+                Someone who calls me Chasma, lets me call him my Aloo, matches my bakchodi energy, listens to all my
+                daily life gossips, and makes every ordinary day feel special.
+              </p>
+            </div>
+
+            <div class="hinge-card-footer">
+              <div class="match-banner" id="match-banner">
+                <span class="match-banner-icon" aria-hidden="true">🥂</span>
+                <span>It's a forever match!</span>
+              </div>
+              <button type="button" class="like-heart-btn" id="send-love-btn" aria-label="Send an extra like">
+                ♥
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Hinge Prompt Story Section -->
+    <section class="section section-tinted" id="match-story">
+      <div class="container">
+        <div class="section-heading">
+          <span class="eyebrow">Our Hinge Prompts, Upgraded</span>
+          <h2>Why Matching With You Was Everything</h2>
+          <p>
+            People download dating apps hoping for luck. I downloaded Hinge and found the person who makes every moment
+            feel special.
+          </p>
+        </div>
+
+        <div class="prompts-grid">
+          <article class="prompt-card">
+            <span class="prompt-tag">Prompt 01</span>
+            <h3>The best decision I ever took...</h3>
+            <p>
+              Matching with you when you sent me that like on Hinge. If I hadn't tapped match that day, I might have
+              missed meeting the best person I've ever known.
+            </p>
+            <div class="prompt-reaction">
+              <span>♥</span> Best swipe of my life
+            </div>
+          </article>
+
+          <article class="prompt-card">
+            <span class="prompt-tag">Prompt 02</span>
+            <h3>I never regret...</h3>
+            <p>
+              Downloading Hinge! Even for a single second. Every weird profile and awkward scroll was completely worth
+              it because the algorithm led me straight to you.
+            </p>
+            <div class="prompt-reaction">
+              <span>✨</span> Thank you, Hinge
+            </div>
+          </article>
+
+          <article class="prompt-card">
+            <span class="prompt-tag">Prompt 03</span>
+            <h3>My simple wish for us...</h3>
+            <p>
+              That we stay forever just like this — making unlimited memories together, doing never-ending bakchodi, and
+              never running out of things to talk about.
+            </p>
+            <div class="prompt-reaction">
+              <span>♾️</span> Stay like this forever
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bakchodi, Gossip & Memories Interactive Hub -->
+    <section class="section" id="vibes">
+      <div class="container">
+        <div class="section-heading">
+          <span class="eyebrow">Our Daily Rituals</span>
+          <h2>Bakchodi, Gossips &amp; Unlimited Memories</h2>
+          <p>
+            Because the best part of us isn't just the big moments — it's every unfiltered laugh, random rant, and
+            late-night gossip.
+          </p>
+        </div>
+
+        <div class="vibes-layout">
+          <!-- Interactive Daily Gossip & Bakchodi Board -->
+          <div class="gossip-board card-surface">
+            <div class="board-header">
+              <div>
+                <span class="board-badge">Live Tea &amp; Bakchodi Wall</span>
+                <h3>Drop Today's Gossip or Memory</h3>
+              </div>
+              <button type="button" class="btn btn-soft btn-sm" id="random-prompt-btn">
+                Spark a Topic 🎲
+              </button>
+            </div>
+
+            <div class="spark-banner" id="spark-banner">
+              <span class="spark-label">Today's Bakchodi Prompt:</span>
+              <p id="spark-text">What's the funniest or pettiest thing that happened to you today?</p>
+            </div>
+
+            <form class="gossip-form" id="gossip-form">
+              <div class="form-row">
+                <select id="note-category" aria-label="Note category">
+                  <option value="Daily Gossip">☕ Daily Gossip</option>
+                  <option value="Bakchodi">🤪 Bakchodi</option>
+                  <option value="Memory">📸 Memory</option>
+                  <option value="Appreciation">♥ Special Moment</option>
+                </select>
+                <input type="text" id="note-input" maxlength="180"
+                  placeholder="Spill the tea, drop an inside joke, or save a memory..." required />
+                <button type="submit" class="btn btn-primary">Pin It</button>
+              </div>
+            </form>
+
+            <ul class="notes-list" id="notes-list" aria-live="polite"></ul>
+          </div>
+
+          <!-- Interactive "Tap for a Reason" Card -->
+          <aside class="reason-deck card-surface">
+            <span class="board-badge">Special Reminder</span>
+            <h3>Why You Mean So Much</h3>
+            <p class="deck-intro">
+              Tap the card whenever you want a reminder of why you're my favorite human from Hinge.
+            </p>
+
+            <div class="reason-box" id="reason-box">
+              <p class="reason-number" id="reason-number">#01</p>
+              <p class="reason-quote" id="reason-quote">
+                Since I met you, I genuinely feel special every single day — even on boring days, talking to my Aloo
+                fixes everything.
+              </p>
+            </div>
+
+            <button type="button" class="btn btn-outline full-width" id="next-reason-btn">
+              Show Another Reminder ♥
+            </button>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- Heartfelt Love Letter -->
+    <section class="section section-tinted" id="letter">
+      <div class="container letter-container">
+        <div class="envelope-wrapper">
+          <div class="letter-paper">
+            <div class="letter-top">
+              <span class="wax-seal" aria-hidden="true">♥</span>
+              <p class="letter-date handwriting" id="letter-date">From the day we matched — to forever</p>
+            </div>
+
+            <h2 class="letter-salutation">Dear <span class="partner-name-text">Pritam</span> (my Aloo),</h2>
+
+            <div class="letter-body">
+              <p>
+                I don't say this lightly, but matching with you on Hinge is genuinely the best decision I have ever
+                taken.
+                I am so, so glad that you sent me that like there and that we matched — because if we hadn't,
+                I might have missed meeting the best person in my life.
+              </p>
+              <p>
+                Seriously, I never regret downloading Hinge. Not for one second. Ever since I met you,
+                I actually feel special in a way I can't even put into words properly. Everything feels lighter,
+                funnier, and warmer with you around.
+              </p>
+              <p>
+                My biggest wish is that we stay forever just like this — making unlimited memories together,
+                doing our never-ending bakchodi without any filter, and sharing every single daily life gossip
+                with each other all the time.
+              </p>
+              <p class="letter-closing">
+                Thank you for sending that like. Thank you for being you.
+              </p>
+            </div>
+
+            <div class="letter-signoff">
+              <span class="handwriting signoff-text">Always your Chasma in bakchodi &amp; love,</span>
+              <strong><span class="sender-name-text">Rai</span> ♥</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Memory Polaroids Section -->
+    <section class="section" id="memories">
+      <div class="container">
+        <div class="section-heading">
+          <span class="eyebrow">Unlimited Memories</span>
+          <h2>Our Little Polaroid Wall</h2>
+          <p>
+            Click any caption to edit it, or add your own photo from your device (stays private right in your browser).
+          </p>
+        </div>
+
+        <div class="polaroid-grid" id="polaroid-grid">
+          <!-- Rendered by script.js with editable captions & optional local photo upload -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Forever Promise CTA -->
+    <section class="section forever-section">
+      <div class="container">
+        <div class="forever-card">
+          <span class="eyebrow eyebrow-light">One Last Question</span>
+          <h2>Ready for unlimited memories, endless bakchodi &amp; daily gossips forever?</h2>
+          <p>
+            No unmatching allowed. Only lifetime gossip subscriptions and making each other feel special every day.
+          </p>
+          <div class="forever-actions">
+            <button type="button" class="btn btn-gold" id="forever-yes-btn">
+              Yes, Stay Forever Like This ♥
+            </button>
+          </div>
+          <p class="forever-response" id="forever-response" aria-live="polite"></p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>Made with ♥ by <span class="sender-name-text">Rai</span> (Chasma) for <span
+          class="partner-name-text">Pritam</span> (Aloo) — the best person met on Hinge.</p>
+      <p class="footer-note">Saved locally in your browser so your customized names &amp; notes stay yours.</p>
+    </div>
+  </footer>
+
+  <!-- Customize Modal -->
+  <div class="modal-backdrop" id="customize-modal" hidden>
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal-header">
+        <h3 id="modal-title">Personalize Your Hinge Keepsake</h3>
+        <button type="button" class="icon-close" id="close-modal-btn" aria-label="Close modal">✕</button>
+      </div>
+      <form id="customize-form" class="modal-form">
+        <label>
+          <span>Your Name</span>
+          <input type="text" id="input-sender-name" placeholder="e.g. Rai" maxlength="40" />
+        </label>
+        <label>
+          <span>Their Name (Best Person from Hinge)</span>
+          <input type="text" id="input-partner-name" placeholder="e.g. Pritam" maxlength="40" />
+        </label>
+        <label>
+          <span>Date You Matched on Hinge (Optional)</span>
+          <input type="date" id="input-match-date" />
+        </label>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-outline" id="reset-custom-btn">Reset Defaults</button>
+          <button type="submit" class="btn btn-primary">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+
+</html>
+call
