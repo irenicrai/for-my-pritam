@@ -514,53 +514,83 @@
     closeModal();
   });
 
-  // Background Music ("Duniyaa" — hidden YouTube IFrame audio player)
+  // Background Music ("Duniyaa" — local MP3 if present, otherwise hidden YouTube audio)
+  const localAudioEl = document.getElementById("local-bg-audio");
   const bgMusicToggleBtn = document.getElementById("bg-music-toggle");
   const bgMusicLabelEl = document.getElementById("bg-music-label");
-  const DUNIYAA_VIDEO_ID = "hVCYwwFwGEE";
+  const DUNIYAA_VIDEO_IDS = ["hVCYwwFwGEE", "TbkJ5HhFXdg", "ae6Q8-wkeCs"];
+  const DUNIYAA_WATCH_URL = "https://youtu.be/hVCYwwFwGEE";
 
+  let useLocalAudio = false;
   let ytPlayer = null;
   let playerReady = false;
   let isPlaying = false;
   let pendingPlay = false;
   let userPaused = false;
+  let videoIndex = 0;
+  let embedBlocked = false;
 
-  function updateMusicUI(playing) {
+  function updateMusicUI(playing, customLabel) {
     isPlaying = playing;
     bgMusicToggleBtn.classList.toggle("is-playing", playing);
     bgMusicToggleBtn.setAttribute("aria-pressed", String(playing));
+    if (customLabel) {
+      bgMusicLabelEl.textContent = customLabel;
+      return;
+    }
     bgMusicLabelEl.textContent = playing ? "Playing \"Duniyaa\" · Pause" : "Play \"Duniyaa\"";
   }
 
-  function startBackgroundMusic() {
-    if (userPaused) return;
-    if (playerReady && ytPlayer) {
-      ytPlayer.playVideo();
-    } else {
+  function tryPlayYouTube() {
+    if (!playerReady || !ytPlayer) {
       pendingPlay = true;
+      return;
     }
+    ytPlayer.unMute();
+    ytPlayer.setVolume(80);
+    ytPlayer.playVideo();
+  }
+
+  function startBackgroundMusic() {
+    if (userPaused || embedBlocked) return;
+    if (useLocalAudio && localAudioEl) {
+      localAudioEl
+        .play()
+        .then(() => updateMusicUI(true))
+        .catch(() => {
+          // Will play cleanly when user clicks toggle directly
+        });
+      return;
+    }
+    tryPlayYouTube();
   }
 
   function initYouTubePlayer() {
-    if (!window.YT || !window.YT.Player || ytPlayer) return;
+    if (useLocalAudio || !window.YT || !window.YT.Player || ytPlayer) return;
+    const playerVars = {
+      autoplay: 0,
+      controls: 0,
+      disablekb: 1,
+      fs: 0,
+      loop: 1,
+      playlist: DUNIYAA_VIDEO_IDS[videoIndex],
+      playsinline: 1,
+      rel: 0
+    };
+    if (window.location.protocol.startsWith("http")) {
+      playerVars.origin = window.location.origin;
+    }
+
     ytPlayer = new window.YT.Player("yt-bg-player", {
       width: "200",
       height: "200",
-      videoId: DUNIYAA_VIDEO_ID,
-      playerVars: {
-        autoplay: 0,
-        controls: 0,
-        disablekb: 1,
-        fs: 0,
-        loop: 1,
-        playlist: DUNIYAA_VIDEO_ID,
-        playsinline: 1,
-        rel: 0
-      },
+      videoId: DUNIYAA_VIDEO_IDS[videoIndex],
+      playerVars,
       events: {
         onReady: () => {
           playerReady = true;
-          ytPlayer.setVolume(75);
+          ytPlayer.unMute();
+          ytPlayer.setVolume(80);
           if (pendingPlay && !userPaused) {
             ytPlayer.playVideo();
           }
@@ -568,29 +598,91 @@
         onStateChange: (event) => {
           if (event.data === window.YT.PlayerState.PLAYING) {
             pendingPlay = false;
+            embedBlocked = false;
             updateMusicUI(true);
           } else if (event.data === window.YT.PlayerState.PAUSED) {
             updateMusicUI(false);
           } else if (event.data === window.YT.PlayerState.ENDED) {
             ytPlayer.playVideo();
           }
+        },
+        onError: () => {
+          if (videoIndex + 1 < DUNIYAA_VIDEO_IDS.length) {
+            videoIndex += 1;
+            const nextId = DUNIYAA_VIDEO_IDS[videoIndex];
+            if (pendingPlay || isPlaying) {
+              ytPlayer.loadVideoById(nextId);
+            } else {
+              ytPlayer.cueVideoById(nextId);
+            }
+          } else {
+            embedBlocked = true;
+            pendingPlay = false;
+            updateMusicUI(false, "Open \"Duniyaa\" ↗");
+          }
         }
       }
     });
   }
 
-  if (window.YT && window.YT.Player) {
-    initYouTubePlayer();
-  } else {
+  function loadYouTubeApi() {
+    if (useLocalAudio) return;
+    if (window.YT && window.YT.Player) {
+      initYouTubePlayer();
+      return;
+    }
     window.onYouTubeIframeAPIReady = initYouTubePlayer;
+    if (!document.querySelector('script[src*="youtube.com/iframe_api"]')) {
+      const tag = document.createElement("script");
+      tag.src = "https://www.youtube.com/iframe_api";
+      document.head.appendChild(tag);
+    }
   }
+
+  if (localAudioEl) {
+    localAudioEl.addEventListener("canplaythrough", () => {
+      useLocalAudio = true;
+    }, { once: true });
+    localAudioEl.addEventListener("error", () => {
+      useLocalAudio = false;
+      loadYouTubeApi();
+    }, { once: true });
+  } else {
+    loadYouTubeApi();
+  }
+
+  // Fallback timer in case local audio is absent and neither event fired quickly
+  setTimeout(() => {
+    if (!useLocalAudio && !ytPlayer) {
+      loadYouTubeApi();
+    }
+  }, 300);
 
   bgMusicToggleBtn.addEventListener("click", (event) => {
     event.stopPropagation();
+
+    if (embedBlocked) {
+      window.open(DUNIYAA_WATCH_URL, "_blank", "noopener,noreferrer");
+      return;
+    }
+
+    if (useLocalAudio && localAudioEl) {
+      if (isPlaying) {
+        userPaused = true;
+        localAudioEl.pause();
+        updateMusicUI(false);
+      } else {
+        userPaused = false;
+        localAudioEl.play().then(() => updateMusicUI(true)).catch(() => {});
+      }
+      return;
+    }
+
     if (!playerReady || !ytPlayer) {
       userPaused = false;
       pendingPlay = true;
-      bgMusicLabelEl.textContent = "Loading \"Duniyaa\"...";
+      updateMusicUI(false, "Loading \"Duniyaa\"...");
+      loadYouTubeApi();
       return;
     }
 
@@ -599,13 +691,13 @@
       ytPlayer.pauseVideo();
     } else {
       userPaused = false;
-      ytPlayer.playVideo();
+      tryPlayYouTube();
     }
   });
 
-  // Start background music smoothly on first user interaction anywhere on the page
+  // Start background music cleanly on first click anywhere on the page
   document.addEventListener(
-    "pointerdown",
+    "click",
     (event) => {
       if (bgMusicToggleBtn.contains(event.target)) return;
       startBackgroundMusic();
