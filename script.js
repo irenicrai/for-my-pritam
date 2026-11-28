@@ -523,8 +523,8 @@
     },
     duniyaa: {
       title: "Duniyaa — Akhil & Dhvani Bhanushali",
-      embedUrl: "https://www.youtube.com/embed/TbkJ5HhFXdg?autoplay=1",
-      watchUrl: "https://www.youtube.com/watch?v=TbkJ5HhFXdg"
+      embedUrl: "https://www.youtube.com/embed/hVCYwwFwGEE?autoplay=1",
+      watchUrl: "https://www.youtube.com/watch?v=hVCYwwFwGEE"
     }
   };
 
