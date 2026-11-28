@@ -514,14 +514,15 @@
     closeModal();
   });
 
-  // Background Music ("Duniyaa" — local MP3 if present, otherwise hidden YouTube audio)
+  // Background Music ("Duniyaa" — local MP3 if present, otherwise Apple Music preview stream, then YouTube fallback)
   const localAudioEl = document.getElementById("local-bg-audio");
   const bgMusicToggleBtn = document.getElementById("bg-music-toggle");
   const bgMusicLabelEl = document.getElementById("bg-music-label");
   const DUNIYAA_VIDEO_IDS = ["hVCYwwFwGEE", "TbkJ5HhFXdg", "ae6Q8-wkeCs"];
   const DUNIYAA_WATCH_URL = "https://youtu.be/hVCYwwFwGEE";
 
-  let useLocalAudio = false;
+  let audioReady = false;
+  let audioSourceTried = false;
   let ytPlayer = null;
   let playerReady = false;
   let isPlaying = false;
@@ -541,6 +542,21 @@
     bgMusicLabelEl.textContent = playing ? "Playing \"Duniyaa\" · Pause" : "Play \"Duniyaa\"";
   }
 
+  function playHtmlAudio() {
+    if (!localAudioEl || !audioReady) return false;
+    localAudioEl.volume = 0.75;
+    localAudioEl
+      .play()
+      .then(() => {
+        pendingPlay = false;
+        updateMusicUI(true);
+      })
+      .catch(() => {
+        updateMusicUI(false);
+      });
+    return true;
+  }
+
   function tryPlayYouTube() {
     if (!playerReady || !ytPlayer) {
       pendingPlay = true;
@@ -553,20 +569,74 @@
 
   function startBackgroundMusic() {
     if (userPaused || embedBlocked) return;
-    if (useLocalAudio && localAudioEl) {
-      localAudioEl
-        .play()
-        .then(() => updateMusicUI(true))
-        .catch(() => {
-          // Will play cleanly when user clicks toggle directly
-        });
+    if (audioReady) {
+      playHtmlAudio();
       return;
     }
-    tryPlayYouTube();
+    if (playerReady && ytPlayer) {
+      tryPlayYouTube();
+      return;
+    }
+    pendingPlay = true;
+  }
+
+  function loadItunesDuniyaaPreview() {
+    if (audioSourceTried) return;
+    audioSourceTried = true;
+
+    const callbackName = `__duniyaaItunesCb_${Date.now()}`;
+    let settled = false;
+
+    const cleanup = () => {
+      try {
+        delete window[callbackName];
+      } catch {
+        window[callbackName] = undefined;
+      }
+    };
+
+    const fallbackToYouTube = () => {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      loadYouTubeApi();
+    };
+
+    window[callbackName] = (data) => {
+      if (settled) return;
+      settled = true;
+      cleanup();
+
+      const results = Array.isArray(data?.results) ? data.results : [];
+      const match =
+        results.find((r) => /duniyaa/i.test(r.trackName || "") && /akhil/i.test(r.artistName || "") && r.previewUrl) ||
+        results.find((r) => /duniyaa/i.test(r.trackName || "") && r.previewUrl) ||
+        results.find((r) => Boolean(r.previewUrl));
+
+      if (match && match.previewUrl && localAudioEl) {
+        localAudioEl.src = match.previewUrl;
+        localAudioEl.loop = true;
+        localAudioEl.volume = 0.75;
+        localAudioEl.load();
+        audioReady = true;
+        if (pendingPlay && !userPaused) {
+          playHtmlAudio();
+        }
+      } else {
+        loadYouTubeApi();
+      }
+    };
+
+    const jsonpScript = document.createElement("script");
+    jsonpScript.src = `https://itunes.apple.com/search?term=Duniyaa+Luka+Chuppi+Akhil&entity=song&limit=6&country=IN&callback=${callbackName}`;
+    jsonpScript.onerror = fallbackToYouTube;
+    document.head.appendChild(jsonpScript);
+
+    setTimeout(fallbackToYouTube, 4500);
   }
 
   function initYouTubePlayer() {
-    if (useLocalAudio || !window.YT || !window.YT.Player || ytPlayer) return;
+    if (audioReady || !window.YT || !window.YT.Player || ytPlayer) return;
     const playerVars = {
       autoplay: 0,
       controls: 0,
@@ -626,7 +696,7 @@
   }
 
   function loadYouTubeApi() {
-    if (useLocalAudio) return;
+    if (audioReady) return;
     if (window.YT && window.YT.Player) {
       initYouTubePlayer();
       return;
@@ -640,59 +710,72 @@
   }
 
   if (localAudioEl) {
-    localAudioEl.addEventListener("canplaythrough", () => {
-      useLocalAudio = true;
-    }, { once: true });
-    localAudioEl.addEventListener("error", () => {
-      useLocalAudio = false;
-      loadYouTubeApi();
-    }, { once: true });
+    localAudioEl.addEventListener("play", () => updateMusicUI(true));
+    localAudioEl.addEventListener("pause", () => updateMusicUI(false));
+    localAudioEl.addEventListener(
+      "loadedmetadata",
+      () => {
+        audioReady = true;
+        if (pendingPlay && !userPaused) {
+          playHtmlAudio();
+        }
+      },
+      { once: true }
+    );
+    localAudioEl.addEventListener(
+      "error",
+      () => {
+        if (!audioSourceTried) {
+          loadItunesDuniyaaPreview();
+        }
+      },
+      { once: true }
+    );
   } else {
-    loadYouTubeApi();
+    loadItunesDuniyaaPreview();
   }
 
-  // Fallback timer in case local audio is absent and neither event fired quickly
+  // Fallback timer if local audio probe hasn't settled quickly
   setTimeout(() => {
-    if (!useLocalAudio && !ytPlayer) {
-      loadYouTubeApi();
+    if (!audioReady && !audioSourceTried) {
+      loadItunesDuniyaaPreview();
     }
-  }, 300);
+  }, 500);
 
   bgMusicToggleBtn.addEventListener("click", (event) => {
     event.stopPropagation();
 
-    if (embedBlocked) {
+    if (embedBlocked && !audioReady) {
       window.open(DUNIYAA_WATCH_URL, "_blank", "noopener,noreferrer");
       return;
     }
 
-    if (useLocalAudio && localAudioEl) {
+    if (audioReady && localAudioEl) {
       if (isPlaying) {
         userPaused = true;
         localAudioEl.pause();
-        updateMusicUI(false);
       } else {
         userPaused = false;
-        localAudioEl.play().then(() => updateMusicUI(true)).catch(() => {});
+        playHtmlAudio();
       }
       return;
     }
 
-    if (!playerReady || !ytPlayer) {
-      userPaused = false;
-      pendingPlay = true;
-      updateMusicUI(false, "Loading \"Duniyaa\"...");
-      loadYouTubeApi();
+    if (playerReady && ytPlayer) {
+      if (isPlaying) {
+        userPaused = true;
+        ytPlayer.pauseVideo();
+      } else {
+        userPaused = false;
+        tryPlayYouTube();
+      }
       return;
     }
 
-    if (isPlaying) {
-      userPaused = true;
-      ytPlayer.pauseVideo();
-    } else {
-      userPaused = false;
-      tryPlayYouTube();
-    }
+    userPaused = false;
+    pendingPlay = true;
+    updateMusicUI(false, "Loading \"Duniyaa\"...");
+    loadItunesDuniyaaPreview();
   });
 
   // Start background music cleanly on first click anywhere on the page
