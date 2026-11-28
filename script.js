@@ -514,6 +514,43 @@
     closeModal();
   });
 
+  // Soundtrack Switcher
+  const TRACKS = {
+    "high-on-you": {
+      title: "High On You — Jind Universe",
+      embedUrl: "https://www.youtube.com/embed/XN-CqZ3g0Ks?autoplay=1",
+      watchUrl: "https://www.youtube.com/watch?v=XN-CqZ3g0Ks"
+    },
+    duniyaa: {
+      title: "Duniyaa — Akhil & Dhvani Bhanushali",
+      embedUrl: "https://www.youtube.com/embed/TbkJ5HhFXdg?autoplay=1",
+      watchUrl: "https://www.youtube.com/watch?v=TbkJ5HhFXdg"
+    }
+  };
+
+  const trackButtons = document.querySelectorAll(".track-card");
+  const nowPlayingTitleEl = document.getElementById("now-playing-title");
+  const nowPlayingLinkEl = document.getElementById("now-playing-link");
+  const songIframeEl = document.getElementById("song-iframe");
+
+  trackButtons.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const track = TRACKS[btn.dataset.trackId];
+      if (!track || !songIframeEl) return;
+
+      trackButtons.forEach((other) => {
+        const active = other === btn;
+        other.classList.toggle("is-active", active);
+        other.setAttribute("aria-pressed", String(active));
+      });
+
+      nowPlayingTitleEl.textContent = track.title;
+      nowPlayingLinkEl.href = track.watchUrl;
+      songIframeEl.title = track.title;
+      songIframeEl.src = track.embedUrl;
+    });
+  });
+
   // Initial Render
   renderIdentity();
   renderNotes();

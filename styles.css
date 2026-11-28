@@ -986,6 +986,106 @@ h1, h2, h3 {
   display: none;
 }
 
+/* Soundtrack Section */
+.soundtrack-layout {
+  display: grid;
+  grid-template-columns: 0.9fr 1.1fr;
+  gap: 1.5rem;
+  align-items: stretch;
+}
+
+.track-list {
+  display: grid;
+  gap: 1rem;
+  align-content: start;
+}
+
+.track-card {
+  text-align: left;
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 1.35rem 1.45rem;
+  display: grid;
+  gap: 0.3rem;
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+.track-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--rose);
+}
+
+.track-card.is-active {
+  background: linear-gradient(145deg, #fff5f8, #fdf6eb);
+  border-color: var(--rose);
+  box-shadow: var(--shadow-md);
+}
+
+.track-badge {
+  display: inline-block;
+  width: fit-content;
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--rose-deep);
+  background: var(--rose-soft);
+  padding: 0.18rem 0.6rem;
+  border-radius: 999px;
+  margin-bottom: 0.25rem;
+}
+
+.track-title {
+  font-family: "Fraunces", serif;
+  font-size: 1.32rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.track-artist {
+  font-size: 0.9rem;
+  color: var(--ink-muted);
+}
+
+.player-card {
+  display: grid;
+  gap: 1rem;
+}
+
+.player-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem;
+}
+
+.player-header h3 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.video-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  background: #1c1218;
+  border: 1px solid var(--border);
+}
+
+.video-frame iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
 /* Forever Section */
 .forever-section {
   padding-top: 2rem;
@@ -1107,7 +1207,8 @@ h1, h2, h3 {
 /* Responsive */
 @media (max-width: 960px) {
   .hero-grid,
-  .vibes-layout {
+  .vibes-layout,
+  .soundtrack-layout {
     grid-template-columns: 1fr;
   }
 
